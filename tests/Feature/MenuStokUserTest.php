@@ -8,6 +8,8 @@ use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class MenuStokUserTest extends TestCase
@@ -54,6 +56,37 @@ class MenuStokUserTest extends TestCase
         $this->actingAs($this->pemilik)->patch("/menu/{$menu->id_menu}/status")->assertRedirect('/menu');
         $menu->refresh();
         $this->assertFalse($menu->status_aktif);
+    }
+
+    public function test_pemilik_can_upload_menu_photo_and_menu_card_displays_it(): void
+    {
+        Storage::fake('public');
+
+        $this->actingAs($this->pemilik)->post('/menu', [
+            'nama_menu' => 'Nasi Ayam Bakar',
+            'kategori' => 'Paket Ayam',
+            'harga' => 18000,
+            'foto_menu' => UploadedFile::fake()->image('nasi-ayam.jpg'),
+        ])->assertRedirect('/menu');
+
+        $menu = Menu::where('nama_menu', 'Nasi Ayam Bakar')->firstOrFail();
+        $photoPath = $menu->foto_menu;
+
+        $this->assertNotNull($photoPath);
+        Storage::disk('public')->assertExists($photoPath);
+
+        $this->actingAs($this->pemilik)->put("/menu/{$menu->id_menu}", [
+            'nama_menu' => $menu->nama_menu,
+            'kategori' => $menu->kategori,
+            'harga' => $menu->harga,
+        ])->assertRedirect('/menu');
+
+        $menu->refresh();
+        $this->assertSame($photoPath, $menu->foto_menu);
+
+        $this->actingAs($this->kasir)->get('/kasir')
+            ->assertOk()
+            ->assertSee(Storage::url($photoPath));
     }
 
     public function test_kasir_can_record_periodic_stock(): void

@@ -40,6 +40,13 @@
                     data-name="{{ mb_strtolower($menu->nama_menu) }}"
                     data-kategori="{{ $menu->kategori }}"
                 >
+                    @if ($menu->foto_menu)
+                        <img class="menu-photo" src="{{ Storage::url($menu->foto_menu) }}" alt="{{ $menu->nama_menu }}">
+                    @else
+                        <div class="menu-photo-placeholder" role="img" aria-label="Foto {{ $menu->nama_menu }} belum tersedia">
+                            Foto menu belum tersedia
+                        </div>
+                    @endif
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px;">
                             @if ($menu->kategori === 'Paket Ayam')

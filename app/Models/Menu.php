@@ -21,6 +21,7 @@ class Menu extends Model
         'nama_menu',
         'kategori',
         'harga',
+        'foto_menu',
         'punya_varian_sambal',
         'status_aktif',
     ];

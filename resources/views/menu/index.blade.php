@@ -12,12 +12,18 @@
             <div>Menu tidak pernah dihapus (hanya dinonaktifkan). Mengubah harga menu tidak memengaruhi nota transaksi lama.</div>
         </div>
 
-        <form method="POST" action="{{ route('menu.store') }}">
+        <form method="POST" action="{{ route('menu.store') }}" enctype="multipart/form-data">
             @csrf
 
             <div class="form-group">
                 <label for="nama_menu" class="form-label">Nama Menu</label>
                 <input type="text" id="nama_menu" name="nama_menu" class="form-control" value="{{ old('nama_menu') }}" placeholder="Contoh: Nasi Ayam Madu" required>
+            </div>
+
+            <div class="form-group">
+                <label for="foto_menu" class="form-label">Foto Menu (opsional)</label>
+                <input type="file" id="foto_menu" name="foto_menu" class="form-control" accept="image/jpeg,image/png,image/webp">
+                <small style="color: var(--text-subtle);">JPG, PNG, atau WEBP, maksimal 2 MB.</small>
             </div>
 
             <div class="form-group">
@@ -125,6 +131,7 @@
                                         data-nama="{{ $menu->nama_menu }}"
                                         data-kategori="{{ $menu->kategori }}"
                                         data-harga="{{ $menu->harga }}"
+                                        data-foto="{{ $menu->foto_menu ? Storage::url($menu->foto_menu) : '' }}"
                                         data-sambal="{{ $menu->punya_varian_sambal ? '1' : '0' }}"
                                         data-aktif="{{ $menu->status_aktif ? '1' : '0' }}"
                                     >
@@ -162,7 +169,7 @@
     <div class="modal-box">
         <h2 id="editMenuTitle" class="card-title">Edit Menu</h2>
 
-        <form method="POST" id="editMenuForm" action="">
+        <form method="POST" id="editMenuForm" action="" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
@@ -183,6 +190,13 @@
             <div class="form-group">
                 <label for="edit_harga" class="form-label">Harga (Rp)</label>
                 <input type="number" id="edit_harga" name="harga" class="form-control" min="500" step="500" required>
+            </div>
+
+            <div class="form-group">
+                <label for="edit_foto_menu" class="form-label">Foto Menu (opsional)</label>
+                <img id="editMenuPhotoPreview" class="menu-photo-preview" alt="Foto menu saat ini" hidden>
+                <input type="file" id="edit_foto_menu" name="foto_menu" class="form-control" accept="image/jpeg,image/png,image/webp">
+                <small style="color: var(--text-subtle);">Unggah foto baru untuk mengganti foto saat ini. Maksimal 2 MB.</small>
             </div>
 
             <div class="form-group">
@@ -224,6 +238,11 @@
             document.getElementById('edit_nama_menu').value = btn.getAttribute('data-nama');
             document.getElementById('edit_kategori').value = btn.getAttribute('data-kategori');
             document.getElementById('edit_harga').value = btn.getAttribute('data-harga');
+            const photoPreview = document.getElementById('editMenuPhotoPreview');
+            const photoUrl = btn.getAttribute('data-foto');
+            photoPreview.src = photoUrl;
+            photoPreview.hidden = !photoUrl;
+            document.getElementById('edit_foto_menu').value = '';
             document.getElementById('edit_sambal').checked = btn.getAttribute('data-sambal') === '1';
             document.getElementById('edit_aktif').checked = btn.getAttribute('data-aktif') === '1';
             modal.classList.add('open');

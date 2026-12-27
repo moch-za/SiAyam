@@ -32,6 +32,7 @@ class MenuService
             'nama_menu' => trim($data['nama_menu']),
             'kategori' => $data['kategori'],
             'harga' => (int) $data['harga'],
+            'foto_menu' => $data['foto_menu'] ?? null,
             'punya_varian_sambal' => (bool) ($data['punya_varian_sambal'] ?? false),
             'status_aktif' => (bool) ($data['status_aktif'] ?? true),
         ]);
@@ -51,6 +52,7 @@ class MenuService
             'nama_menu' => trim($data['nama_menu']),
             'kategori' => $data['kategori'],
             'harga' => (int) $data['harga'],
+            'foto_menu' => $data['foto_menu'] ?? $menu->foto_menu,
             'punya_varian_sambal' => (bool) ($data['punya_varian_sambal'] ?? false),
             'status_aktif' => array_key_exists('status_aktif', $data)
                 ? (bool) $data['status_aktif']
